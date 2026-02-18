@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RENTR — Your Idle Assets. Real Income.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #080808;
+      --off-black: #111111;
+      --panel: #161616;
+      --border: #232323;
+      --amber: #F5A623;
+      --amber-dim: #c4831a;
+      --amber-glow: rgba(245, 166, 35, 0.12);
+      --white: #F2EDE6;
+      --muted: #7A7570;
+      --text: #D4CFC8;
+      --red: #E8453C;
+      --green: #3EC46D;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* NOISE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.6;
+    }
+
+    /* GRID PATTERN */
+    .grid-bg {
+      background-image: 
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 20px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(8,8,8,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      color: var(--white);
+      letter-spacing: 4px;
+    }
+
+    .logo span { color: var(--amber); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--white); }
+
+    .btn-nav {
+      background: var(--amber);
+      color: var(--black) !important;
+      padding: 10px 22px;
+      border-radius: 4px;
+      font-weight: 600 !important;
+      transition: background 0.2s, transform 0.1s !important;
+    }
+
+    .btn-nav:hover {
+      background: #ffb938 !important;
+      color: var(--black) !important;
+      transform: translateY(-1px);
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 140px 48px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      top: -200px;
+      right: -200px;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(245,166,35,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--amber-glow);
+      border: 1px solid rgba(245,166,35,0.25);
+      color: var(--amber);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 2px;
+      margin-bottom: 28px;
+    }
+
+    .hero-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--amber);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(72px, 8vw, 120px);
+      line-height: 0.92;
+      letter-spacing: 2px;
+      color: var(--white);
+      margin-bottom: 28px;
+    }
+
+    .hero-title .accent { color: var(--amber); }
+
+    .hero-title .outline {
+      -webkit-text-stroke: 1px var(--white);
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 520px;
+      line-height: 1.7;
+      margin-bottom: 40px;
+      font-weight: 300;
+    }
+
+    .hero-subtitle strong { color: var(--text); font-weight: 500; }
+
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--amber);
+      color: var(--black);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 16px 32px;
+      border-radius: 4px;
+      transition: all 0.2s;
+      border: none;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-primary:hover {
+      background: #ffb938;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(245,166,35,0.3);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 15px;
+      padding: 16px 28px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--muted);
+      color: var(--white);
+    }
+
+    /* HERO CARD */
+    .hero-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--amber), transparent);
+    }
+
+    .card-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .earning-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .earning-item:last-of-type { border-bottom: none; }
+
+    .earning-name {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .earning-icon {
+      width: 36px; height: 36px;
+      background: var(--amber-glow);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .earning-amount {
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      color: var(--green);
+      font-weight: 500;
+    }
+
+    .card-total {
+      margin-top: 20px;
+      padding: 16px;
+      background: var(--amber-glow);
+      border: 1px solid rgba(245,166,35,0.2);
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .total-label { font-size: 13px; font-weight: 600; color: var(--amber); }
+
+    .total-amount {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      color: var(--amber);
+      letter-spacing: 1px;
+    }
+
+    /* TICKER */
+    .ticker-wrap {
+      background: var(--amber);
+      padding: 14px 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .ticker {
+      display: inline-flex;
+      animation: ticker 20s linear infinite;
+    }
+
+    .ticker-item {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 15px;
+      letter-spacing: 3px;
+      color: var(--black);
+      padding: 0 40px;
+    }
+
+    .ticker-dot {
+      color: rgba(0,0,0,0.4);
+    }
+
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* STATS */
+    .stats {
+      padding: 80px 48px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stats-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+    }
+
+    .stat-item {
+      padding: 40px 32px;
+      background: var(--panel);
+      position: relative;
+    }
+
+    .stat-item:first-child { border-radius: 8px 0 0 8px; }
+    .stat-item:last-child { border-radius: 0 8px 8px 0; }
+
+    .stat-number {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 56px;
+      color: var(--white);
+      letter-spacing: 2px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .stat-number span { color: var(--amber); }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* HOW IT WORKS */
+    .section {
+      padding: 100px 48px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-tag {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(44px, 5vw, 72px);
+      color: var(--white);
+      line-height: 0.95;
+      letter-spacing: 1px;
+      margin-bottom: 20px;
+    }
+
+    .section-sub {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 500px;
+      font-weight: 300;
+      line-height: 1.7;
+      margin-bottom: 64px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+
+    .step {
+      background: var(--panel);
+      padding: 40px 32px;
+      position: relative;
+      border-radius: 4px;
+      transition: background 0.2s;
+    }
+
+    .step:hover { background: #1a1a1a; }
+
+    .step-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 80px;
+      color: var(--border);
+      line-height: 1;
+      margin-bottom: 20px;
+      transition: color 0.2s;
+    }
+
+    .step:hover .step-num { color: var(--amber-glow); }
+
+    .step-icon {
+      font-size: 28px;
+      margin-bottom: 16px;
+    }
+
+    .step h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 12px;
+    }
+
+    .step p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* CATEGORIES */
+    .categories-section {
+      padding: 100px 48px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .categories-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 64px;
+    }
+
+    .category-card {
+      background: var(--black);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 28px 24px;
+      cursor: pointer;
+      transition: all 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .category-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--amber);
+      transform: scaleX(0);
+      transition: transform 0.25s;
+    }
+
+    .category-card:hover {
+      border-color: rgba(245,166,35,0.3);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+    }
+
+    .category-card:hover::after { transform: scaleX(1); }
+
+    .cat-icon { font-size: 32px; margin-bottom: 16px; }
+
+    .cat-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 6px;
+    }
+
+    .cat-earn {
+      font-size: 12px;
+      color: var(--green);
+      font-family: 'DM Mono', monospace;
+    }
+
+    .cat-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    /* CALCULATOR */
+    .calc-section {
+      padding: 100px 48px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
+      margin-top: 64px;
+    }
+
+    .calc-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 40px;
+    }
+
+    .calc-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 28px;
+    }
+
+    .calc-row {
+      margin-bottom: 24px;
+    }
+
+    .calc-row label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .calc-row label span {
+      font-family: 'DM Mono', monospace;
+      color: var(--amber);
+      font-size: 13px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      -webkit-appearance: none;
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: var(--amber);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .result-box {
+      background: var(--black);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 40px;
+    }
+
+    .result-main {
+      text-align: center;
+      padding: 32px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .result-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+    }
+
+    .result-amount {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 72px;
+      color: var(--amber);
+      letter-spacing: 2px;
+      line-height: 1;
+    }
+
+    .result-period {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(35,35,35,0.6);
+      font-size: 13px;
+    }
+
+    .result-row:last-child { border-bottom: none; }
+    .result-row .rk { color: var(--muted); }
+    .result-row .rv { font-family: 'DM Mono', monospace; color: var(--text); }
+
+    /* TRUST */
+    .trust-section {
+      padding: 100px 48px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+    }
+
+    .trust-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 64px;
+    }
+
+    .trust-card {
+      padding: 36px 32px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--black);
+    }
+
+    .trust-icon {
+      width: 48px; height: 48px;
+      background: var(--amber-glow);
+      border: 1px solid rgba(245,166,35,0.2);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 20px;
+    }
+
+    .trust-card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 10px;
+    }
+
+    .trust-card p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* CTA SECTION */
+    .cta-section {
+      padding: 120px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-glow {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px; height: 400px;
+      background: radial-gradient(ellipse, rgba(245,166,35,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cta-section h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(52px, 7vw, 96px);
+      color: var(--white);
+      line-height: 0.95;
+      letter-spacing: 2px;
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .cta-section h2 span { color: var(--amber); }
+
+    .cta-section p {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 480px;
+      margin: 0 auto 40px;
+      font-weight: 300;
+      line-height: 1.7;
+    }
+
+    .cta-form {
+      display: flex;
+      gap: 0;
+      max-width: 460px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .cta-form input {
+      flex: 1;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-right: none;
+      border-radius: 6px 0 0 6px;
+      padding: 16px 20px;
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .cta-form input:focus { border-color: var(--amber); }
+    .cta-form input::placeholder { color: var(--muted); }
+
+    .cta-form button {
+      background: var(--amber);
+      color: var(--black);
+      border: none;
+      border-radius: 0 6px 6px 0;
+      padding: 16px 24px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .cta-form button:hover { background: #ffb938; }
+
+    /* FOOTER */
+    footer {
+      padding: 48px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      color: var(--white);
+      letter-spacing: 4px;
+    }
+
+    .footer-logo span { color: var(--amber); }
+
+    .footer-text {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+    }
+
+    .footer-links a {
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--text); }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-up {
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards;
+    }
+
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.35s; }
+    .delay-4 { animation-delay: 0.5s; }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      .hero { padding: 120px 24px 60px; }
+      .hero-content { grid-template-columns: 1fr; gap: 48px; }
+      .stats { padding: 60px 24px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .section { padding: 72px 24px; }
+      .steps-grid { grid-template-columns: 1fr; gap: 2px; }
+      .categories-section { padding: 72px 24px; }
+      .categories-grid { grid-template-columns: repeat(2, 1fr); }
+      .calc-section { padding: 72px 24px; }
+      .calc-grid { grid-template-columns: 1fr; }
+      .trust-section { padding: 72px 24px; }
+      .trust-grid { grid-template-columns: 1fr; }
+      .cta-section { padding: 80px 24px; }
+      footer { flex-direction: column; gap: 24px; padding: 36px 24px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">RENT<span>R</span></div>
+    <ul class="nav-links">
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#assets">Assets</a></li>
+      <li><a href="#earn">Earnings</a></li>
+      <li><a href="#safety">Safety</a></li>
+      <li><a href="#waitlist" class="btn-nav">Join Waitlist →</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero grid-bg">
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <div>
+        <div class="hero-badge fade-up delay-1">
+          Launching in Hyderabad · Early Access Open
+        </div>
+        <h1 class="hero-title fade-up delay-2">
+          YOUR<br>
+          <span class="accent">IDLE</span><br>
+          <span class="outline">ASSETS.</span><br>
+          <span class="accent">REAL INCOME.</span>
+        </h1>
+        <p class="hero-subtitle fade-up delay-3">
+          Your car sits unused <strong>22 hours a day.</strong> Your parking spot earns ₹0 while you sleep. Your camera collects dust. <strong>RENTR turns everything you own into passive income</strong> — instantly, safely, at no cost to you.
+        </p>
+        <div class="hero-cta fade-up delay-4">
+          <a href="#waitlist" class="btn-primary">
+            Start Earning Free →
+          </a>
+          <a href="#how" class="btn-secondary">
+            See How It Works
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-card fade-up delay-3">
+        <div class="card-label">💸 Example Monthly Earnings</div>
+        <div class="earning-item">
+          <div class="earning-name">
+            <div class="earning-icon">🚗</div>
+            Car (weekends only)
+          </div>
+          <div class="earning-amount">+₹8,400</div>
+        </div>
+        <div class="earning-item">
+          <div class="earning-name">
+            <div class="earning-icon">🅿️</div>
+            Parking Spot
+          </div>
+          <div class="earning-amount">+₹4,200</div>
+        </div>
+        <div class="earning-item">
+          <div class="earning-name">
+            <div class="earning-icon">📷</div>
+            Camera + Lens
+          </div>
+          <div class="earning-amount">+₹6,000</div>
+        </div>
+        <div class="earning-item">
+          <div class="earning-name">
+            <div class="earning-icon">🏠</div>
+            Terrace (2 events)
+          </div>
+          <div class="earning-amount">+₹7,000</div>
+        </div>
+        <div class="card-total">
+          <span class="total-label">Total / Month</span>
+          <span class="total-amount">₹25,600</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TICKER -->
+  <div class="ticker-wrap">
+    <div class="ticker">
+      <span class="ticker-item">CARS <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">PARKING SPOTS <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">CAMERAS <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">TERRACES <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">TOOLS <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">SPORTS GEAR <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">STUDY ROOMS <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">PROJECTORS <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">DRONES <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">MUSICAL INSTRUMENTS <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">CARS <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">PARKING SPOTS <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">CAMERAS <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">TERRACES <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">TOOLS <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">SPORTS GEAR <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">STUDY ROOMS <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">PROJECTORS <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">DRONES <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">MUSICAL INSTRUMENTS <span class="ticker-dot">◆</span></span>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-number">₹<span>25K</span></div>
+        <div class="stat-label">Average Monthly Earning</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number"><span>22</span>hrs</div>
+        <div class="stat-label">Your Car Sits Idle Daily</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number"><span>0</span></div>
+        <div class="stat-label">Commission to List Your Asset</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number"><span>3</span>min</div>
+        <div class="stat-label">To List Your First Asset</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="section">
+      <div class="section-tag">The Process</div>
+      <h2 class="section-title">DEAD SIMPLE.<br>GENUINELY PASSIVE.</h2>
+      <p class="section-sub">No warehouse. No setup. No active work. Just list what you own and watch income arrive.</p>
+      <div class="steps-grid">
+        <div class="step">
+          <div class="step-num">01</div>
+          <div class="step-icon">📲</div>
+          <h3>List Your Asset</h3>
+          <p>Take 3 photos, set your price and availability. Takes under 3 minutes. We verify your identity with Aadhaar KYC — one time, done.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <div class="step-icon">🤝</div>
+          <h3>Renter Requests It</h3>
+          <p>You get a notification. Review the renter's profile, rating, and KYC status. Accept or decline with one tap. You're always in control.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <div class="step-icon">💸</div>
+          <h3>Money Hits Your UPI</h3>
+          <p>Payment is collected upfront and held in escrow. Once the rental period ends with no disputes, money lands in your account instantly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section id="assets" class="categories-section">
+    <div class="categories-inner">
+      <div class="section-tag">What You Can List</div>
+      <h2 class="section-title">EVERYTHING<br>YOU ALREADY OWN</h2>
+      <p class="section-sub">If it's sitting idle, it's earning ₹0 for you right now. That changes today.</p>
+      <div class="categories-grid">
+        <div class="category-card">
+          <div class="cat-icon">🚗</div>
+          <div class="cat-name">Car / Bike</div>
+          <div class="cat-earn">₹500 – ₹2,000 / day</div>
+          <div class="cat-desc">Rent out on weekends or when parked at office. Full insurance coverage included.</div>
+        </div>
+        <div class="category-card">
+          <div class="cat-icon">🅿️</div>
+          <div class="cat-name">Parking Spot</div>
+          <div class="cat-earn">₹150 – ₹400 / day</div>
+          <div class="cat-desc">Your building's unused spot earns you ₹4,000+ monthly completely passively.</div>
+        </div>
+        <div class="category-card">
+          <div class="cat-icon">📷</div>
+          <div class="cat-name">Camera & Gear</div>
+          <div class="cat-earn">₹300 – ₹1,200 / day</div>
+          <div class="cat-desc">DSLR, drone, stabilizer, lens kits. Photographers need gear you're not using.</div>
+        </div>
+        <div class="category-card">
+          <div class="cat-icon">🏠</div>
+          <div class="cat-name">Open Space / Terrace</div>
+          <div class="cat-earn">₹1,500 – ₹8,000 / event</div>
+          <div class="cat-desc">Photoshoots, small events, yoga sessions. Your terrace has value you're leaving on the table.</div>
+        </div>
+        <div class="category-card">
+          <div class="cat-icon">🔧</div>
+          <div class="cat-name">Tools & Equipment</div>
+          <div class="cat-earn">₹100 – ₹600 / day</div>
+          <div class="cat-desc">Power drill, ladder, pressure washer. Used once, can earn every week.</div>
+        </div>
+        <div class="category-card">
+          <div class="cat-icon">📚</div>
+          <div class="cat-name">Study / Work Room</div>
+          <div class="cat-earn">₹80 – ₹200 / hour</div>
+          <div class="cat-desc">Your quiet room earns while you're out. Students and freelancers need silence.</div>
+        </div>
+        <div class="category-card">
+          <div class="cat-icon">⚽</div>
+          <div class="cat-name">Sports Gear</div>
+          <div class="cat-earn">₹100 – ₹500 / day</div>
+          <div class="cat-desc">Cricket kit, camping gear, cycling equipment, gym weights.</div>
+        </div>
+        <div class="category-card">
+          <div class="cat-icon">🎸</div>
+          <div class="cat-name">Instruments</div>
+          <div class="cat-earn">₹200 – ₹800 / day</div>
+          <div class="cat-desc">Guitar, keyboard, tabla, harmonium. Musicians who can't afford to buy will rent from you.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALCULATOR -->
+  <section id="earn" class="calc-section">
+    <div class="section-tag">Earnings Calculator</div>
+    <h2 class="section-title">HOW MUCH<br>WILL YOU MAKE?</h2>
+    <p class="section-sub">Adjust the sliders and see your estimated monthly passive income in real time.</p>
+    <div class="calc-grid">
+      <div class="calc-box">
+        <div class="calc-title">Your Assets</div>
+
+        <div class="calc-row">
+          <label>Car rental days per month <span id="car-val">8 days</span></label>
+          <input type="range" min="0" max="20" value="8" id="car-slider" oninput="updateCalc()" />
+        </div>
+
+        <div class="calc-row">
+          <label>Parking spot hours/day <span id="park-val">6 hrs</span></label>
+          <input type="range" min="0" max="14" value="6" id="park-slider" oninput="updateCalc()" />
+        </div>
+
+        <div class="calc-row">
+          <label>Camera rental days per month <span id="cam-val">6 days</span></label>
+          <input type="range" min="0" max="20" value="6" id="cam-slider" oninput="updateCalc()" />
+        </div>
+
+        <div class="calc-row">
+          <label>Space events per month <span id="space-val">2 events</span></label>
+          <input type="range" min="0" max="8" value="2" id="space-slider" oninput="updateCalc()" />
+        </div>
+
+        <div class="calc-row">
+          <label>Tools / other per month <span id="tools-val">₹1,000</span></label>
+          <input type="range" min="0" max="5000" step="500" value="1000" id="tools-slider" oninput="updateCalc()" />
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div class="result-main">
+          <div class="result-label">Estimated Monthly Income</div>
+          <div class="result-amount" id="total-result">₹22,100</div>
+          <div class="result-period">passive income / month</div>
+        </div>
+        <div class="result-row">
+          <span class="rk">🚗 Car rentals</span>
+          <span class="rv" id="car-result">₹8,000</span>
+        </div>
+        <div class="result-row">
+          <span class="rk">🅿️ Parking spot</span>
+          <span class="rv" id="park-result">₹5,400</span>
+        </div>
+        <div class="result-row">
+          <span class="rk">📷 Camera</span>
+          <span class="rv" id="cam-result">₹4,200</span>
+        </div>
+        <div class="result-row">
+          <span class="rk">🏠 Space / events</span>
+          <span class="rv" id="space-result">₹7,000</span>
+        </div>
+        <div class="result-row">
+          <span class="rk">🔧 Tools / other</span>
+          <span class="rv" id="tools-result">₹1,000</span>
+        </div>
+        <div class="result-row" style="margin-top:8px; padding-top:14px; border-top: 1px solid var(--border);">
+          <span class="rk" style="color:var(--muted)">Platform fee (15%)</span>
+          <span class="rv" id="fee-result" style="color:var(--red)">-₹3,840</span>
+        </div>
+        <div class="result-row">
+          <span class="rk" style="color:var(--amber); font-weight:600;">Your net income</span>
+          <span class="rv" id="net-result" style="color:var(--amber); font-weight:600;">₹21,760</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST / SAFETY -->
+  <section id="safety" class="trust-section">
+    <div class="trust-inner">
+      <div class="section-tag">Safety & Trust</div>
+      <h2 class="section-title">YOUR ASSET IS<br>ALWAYS PROTECTED</h2>
+      <p class="section-sub">The #1 reason people don't rent their stuff — fear of damage or fraud. We've eliminated both.</p>
+      <div class="trust-grid">
+        <div class="trust-card">
+          <div class="trust-icon">🪪</div>
+          <h3>Aadhaar KYC on Every User</h3>
+          <p>Every renter is verified with Aadhaar + live selfie match before they can make their first request. No anonymous users, ever.</p>
+        </div>
+        <div class="trust-card">
+          <div class="trust-icon">🛡️</div>
+          <h3>Damage Protection on Every Rental</h3>
+          <p>Every transaction is covered up to ₹50,000. If something gets damaged, we pay you first and deal with the renter separately.</p>
+        </div>
+        <div class="trust-card">
+          <div class="trust-icon">💰</div>
+          <h3>Escrow Payment System</h3>
+          <p>Renter pays before they collect. Money sits in escrow. Only released to you after successful return. You never chase payment.</p>
+        </div>
+        <div class="trust-card">
+          <div class="trust-icon">⭐</div>
+          <h3>Two-Sided Rating System</h3>
+          <p>Both parties rate each transaction. Bad renters get flagged and blocked automatically. Your reputation score earns you premium rates.</p>
+        </div>
+        <div class="trust-card">
+          <div class="trust-icon">📍</div>
+          <h3>Live GPS Verification</h3>
+          <p>For vehicles and high-value items, live GPS tracking is active during the rental. You always know where your asset is.</p>
+        </div>
+        <div class="trust-card">
+          <div class="trust-icon">⚡</div>
+          <h3>24hr Dispute Resolution</h3>
+          <p>Any dispute is resolved within 24 hours by our team. Not 7 business days. Not a chatbot. A real person, fast.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="waitlist" class="cta-section">
+    <div class="cta-glow"></div>
+    <h2>STOP OWNING.<br><span>START EARNING.</span></h2>
+    <p>Join the waitlist. We're launching in Hyderabad first. First 500 listers get zero platform fee for 6 months.</p>
+    <div class="cta-form">
+      <input type="tel" placeholder="Enter your phone number" />
+      <button>Join Waitlist →</button>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">RENT<span>R</span></div>
+    <div class="footer-text">© 2026 RENTR. Launching in Hyderabad.</div>
+    <div class="footer-links">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Contact</a>
+    </div>
+  </footer>
+
+  <script>
+    function formatINR(n) {
+      return '₹' + n.toLocaleString('en-IN');
+    }
+
+    function updateCalc() {
+      const car = parseInt(document.getElementById('car-slider').value);
+      const park = parseInt(document.getElementById('park-slider').value);
+      const cam = parseInt(document.getElementById('cam-slider').value);
+      const space = parseInt(document.getElementById('space-slider').value);
+      const tools = parseInt(document.getElementById('tools-slider').value);
+
+      document.getElementById('car-val').textContent = car + ' days';
+      document.getElementById('park-val').textContent = park + ' hrs';
+      document.getElementById('cam-val').textContent = cam + ' days';
+      document.getElementById('space-val').textContent = space + ' events';
+      document.getElementById('tools-val').textContent = formatINR(tools);
+
+      const carEarn = car * 1000;
+      const parkEarn = park * 30 * 30; // 30 days, ₹30/hr avg
+      const camEarn = cam * 700;
+      const spaceEarn = space * 3500;
+      const toolsEarn = tools;
+
+      const gross = carEarn + parkEarn + camEarn + spaceEarn + toolsEarn;
+      const fee = Math.round(gross * 0.15);
+      const net = gross - fee;
+
+      document.getElementById('car-result').textContent = formatINR(carEarn);
+      document.getElementById('park-result').textContent = formatINR(parkEarn);
+      document.getElementById('cam-result').textContent = formatINR(camEarn);
+      document.getElementById('space-result').textContent = formatINR(spaceEarn);
+      document.getElementById('tools-result').textContent = formatINR(toolsEarn);
+      document.getElementById('fee-result').textContent = '-' + formatINR(fee);
+      document.getElementById('net-result').textContent = formatINR(net);
+
+      // Animate the total
+      animateCount(net);
+    }
+
+    let animFrame;
+    function animateCount(target) {
+      cancelAnimationFrame(animFrame);
+      const el = document.getElementById('total-result');
+      const current = parseInt(el.textContent.replace(/[₹,]/g, '')) || 0;
+      const diff = target - current;
+      const duration = 400;
+      const start = performance.now();
+
+      function step(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        const val = Math.round(current + diff * ease);
+        el.textContent = formatINR(val);
+        if (progress < 1) animFrame = requestAnimationFrame(step);
+      }
+      animFrame = requestAnimationFrame(step);
+    }
+
+    // Init
+    updateCalc();
+
+    // Intersection observer for fade-in on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.style.opacity = '1';
+          e.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.step, .category-card, .trust-card, .stat-item').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(24px)';
+      el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+      observer.observe(el);
+    });
+  </script>
+
+</body>
+</html>
